@@ -261,6 +261,8 @@ export default {
             await this.getPathTable();
             await this.getAnnounces();
 
+            const isDarkMode = this.config?.theme === "dark";
+
             const nodes = [];
             const edges = [];
 
@@ -275,8 +277,8 @@ export default {
                     `Identity: ${this.config?.identity_hash ?? 'Unknown'}`,
                 ].join("\n"),
                 font: {
-                    color: "#000000",
-                    background: "#ffffff",
+                    color: isDarkMode ? "#e5e7eb" : "#000000",
+                    background: isDarkMode ? "none" : "#ffffff",
                 },
             });
 
@@ -305,8 +307,8 @@ export default {
                     ].join("\n"),
                     size: 30,
                     font: {
-                        color: "#000000",
-                        background: '#ffffff',
+                        color: isDarkMode ? "#e5e7eb" : "#000000",
+                        background: isDarkMode ? 'none' : '#ffffff',
                     },
                     shape: "circularImage",
                     image: entry.status ? "/assets/images/network-visualiser/interface_connected.png" : "/assets/images/network-visualiser/interface_disconnected.png",
@@ -370,6 +372,9 @@ export default {
                     id: entry.hash,
                     group: "announce",
                     size: 20,
+                    font: {
+                        color: isDarkMode ? "#60a5fa" : "#343434",
+                    },
                 };
 
                 if(announce.aspect === "lxmf.delivery"){
