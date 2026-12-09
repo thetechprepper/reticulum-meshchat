@@ -15,6 +15,10 @@
             <!-- search -->
             <div v-if="conversations.length > 0" class="p-1 border-b border-gray-300 dark:border-zinc-700">
                 <input v-model="conversationsSearchTerm" type="text" :placeholder="`Search ${conversations.length} Conversations...`" class="bg-gray-50 dark:bg-zinc-700 border border-gray-300 dark:border-zinc-600 text-gray-900 dark:text-gray-100 text-sm rounded-lg focus:ring-blue-500 dark:focus:ring-blue-600 focus:border-blue-500 dark:focus:border-blue-600 block w-full p-2.5">
+                <label class="flex items-center space-x-2 mt-2 mb-1 px-1 text-sm text-gray-900 dark:text-gray-100">
+                    <input v-model="conversationsUnreadOnly" type="checkbox" class="rounded border-gray-300 dark:border-zinc-600 text-blue-600 focus:ring-blue-500">
+                    <span>Unread Only</span>
+                </label>
             </div>
 
             <!-- peers -->
@@ -52,6 +56,11 @@
                         </div>
                         <div class="font-semibold">No Conversations</div>
                         <div>Discover peers on the Announces tab</div>
+                    </div>
+
+                    <!-- no unread conversations -->
+                    <div v-if="conversationsUnreadOnly && conversationsSearchTerm === '' && conversations.length > 0" class="text-gray-900 dark:text-gray-100">
+                        <div class="font-semibold">No Unread Conversations</div>
                     </div>
 
                     <!-- is searching, but no results -->
@@ -159,6 +168,7 @@ export default {
         return {
             tab: "conversations",
             conversationsSearchTerm: "",
+            conversationsUnreadOnly: false,
             peersSearchTerm: "",
         };
     },
@@ -176,6 +186,9 @@ export default {
     computed: {
         searchedConversations() {
             return this.conversations.filter((conversation) => {
+                if(this.conversationsUnreadOnly && !conversation.is_unread){
+                    return false;
+                }
                 const search = this.conversationsSearchTerm.toLowerCase();
                 const matchesDisplayName = conversation.display_name.toLowerCase().includes(search);
                 const matchesCustomDisplayName = conversation.custom_display_name?.toLowerCase()?.includes(search) === true;
