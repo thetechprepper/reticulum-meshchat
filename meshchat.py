@@ -981,6 +981,10 @@ class ReticulumMeshChat:
         @routes.post("/api/v1/reticulum/enable-transport")
         async def index(request):
 
+            # ensure reticulum section exists
+            if "reticulum" not in self.reticulum.config:
+                self.reticulum.config["reticulum"] = {}
+
             # enable transport mode
             self.reticulum.config["reticulum"]["enable_transport"] = True
             self.reticulum.config.write()
@@ -992,6 +996,10 @@ class ReticulumMeshChat:
         # disable transport mode
         @routes.post("/api/v1/reticulum/disable-transport")
         async def index(request):
+
+            # ensure reticulum section exists
+            if "reticulum" not in self.reticulum.config:
+                self.reticulum.config["reticulum"] = {}
 
             # disable transport mode
             self.reticulum.config["reticulum"]["enable_transport"] = False
@@ -1749,6 +1757,12 @@ class ReticulumMeshChat:
                 if "hash" in interface and interface["hash"]:
                     interface["hash"] = interface["hash"].hex()
 
+                if "tunnel_id" in interface and interface["tunnel_id"] is not None:
+                    interface["tunnel_id"] = interface["tunnel_id"].hex()
+
+                if "remote_transport_id" in interface and interface["remote_transport_id"] is not None:
+                    interface["remote_transport_id"] = interface["remote_transport_id"].hex()
+
             return web.json_response({
                 "interface_stats": interface_stats,
             })
@@ -1757,11 +1771,13 @@ class ReticulumMeshChat:
         @routes.get("/api/v1/path-table")
         async def index(request):
 
-            # get path table, making sure hash and via are in hex as json_response can't serialize bytes
+            # get path table, making sure hash, via and interface_hash are in hex as json_response can't serialize bytes
             path_table = []
             for path in self.reticulum.get_path_table():
                 path["hash"] = path["hash"].hex()
                 path["via"] = path["via"].hex()
+                if "interface_hash" in path and path["interface_hash"] is not None:
+                    path["interface_hash"] = path["interface_hash"].hex()
                 path_table.append(path)
 
             return web.json_response({
@@ -3261,10 +3277,11 @@ class ReticulumMeshChat:
             has_delivered = lxmf_message.state == LXMF.LXMessage.DELIVERED
             has_propagated = lxmf_message.state == LXMF.LXMessage.SENT and lxmf_message.method == LXMF.LXMessage.PROPAGATED
             has_failed = lxmf_message.state == LXMF.LXMessage.FAILED
+            has_rejected = lxmf_message.state == LXMF.LXMessage.REJECTED
             is_cancelled = lxmf_message.state == LXMF.LXMessage.CANCELLED
 
             # check if we should stop updating
-            if has_delivered or has_propagated or has_failed or is_cancelled:
+            if has_delivered or has_propagated or has_failed or has_rejected or is_cancelled:
                 should_update_message = False
 
     # handle an announce received from reticulum, for an audio call address
