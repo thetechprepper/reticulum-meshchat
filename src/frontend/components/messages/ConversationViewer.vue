@@ -214,7 +214,7 @@
                     <div v-if="!chatItem.is_outbound" class="text-xs text-gray-500 mt-0.5 flex flex-col">
 
                         <!-- received timestamp -->
-                        <span @click="showReceivedMessageInfo(chatItem.lxmf_message)" class="cursor-pointer">{{ formatTimeAgo(chatItem.lxmf_message.created_at) }}</span>
+                        <span @click="showReceivedMessageInfo(chatItem.lxmf_message)" class="cursor-pointer">{{ formatDateTimeUTC(chatItem.lxmf_message.created_at) }}</span>
 
                     </div>
 
@@ -1240,8 +1240,8 @@ export default {
             }
 
         },
-        formatTimeAgo: function(datetimeString) {
-            return Utils.formatTimeAgo(datetimeString);
+        formatDateTimeUTC: function(datetimeString) {
+            return moment(new Date(datetimeString)).utc().format("YYYY-MM-DD HH:mm:ss [UTC]");
         },
         formatBytes: function(bytes) {
             return Utils.formatBytes(bytes);
